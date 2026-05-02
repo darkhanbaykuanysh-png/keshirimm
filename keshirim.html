@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кешір мені</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --rose: #F2C4CE;
+  --blush: #FAE0E4;
+  --sage: #D4E5D0;
+  --lavender: #E2D9F3;
+  --cream: #FDF6F0;
+  --warm: #F9EDE3;
+  --text: #5C4A4A;
+  --text-light: #9C8080;
+  --accent: #D4849A;
+}
+
+html{ scroll-behavior: smooth; }
+
+body{
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'Gowun Batang', Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Soft background blobs */
+body::before{
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 50% 40% at 10% 20%, rgba(242,196,206,0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 90% 80%, rgba(226,217,243,0.3) 0%, transparent 60%),
+    radial-gradient(ellipse 35% 35% at 80% 10%, rgba(212,229,208,0.25) 0%, transparent 55%);
+  pointer-events:none; z-index:0;
+}
+
+/* Floating petals */
+.petal{
+  position:fixed;
+  width:8px; height:10px;
+  border-radius: 50% 0 50% 0;
+  opacity:0;
+  animation: fallPetal linear infinite;
+  pointer-events:none;
+  z-index:1;
+}
+@keyframes fallPetal{
+  0%{opacity:0; transform: translateY(-20px) rotate(0deg);}
+  10%{opacity:0.6;}
+  90%{opacity:0.2;}
+  100%{opacity:0; transform: translateY(105vh) rotate(540deg);}
+}
+
+/* Layout */
+.page{
+  position:relative; z-index:2;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding: 60px 24px;
+  text-align:center;
+}
+
+/* Small label */
+.eyebrow{
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 32px;
+  opacity:0;
+  animation: rise 1s ease 0.2s forwards;
+}
+
+/* Main word */
+.main-word{
+  font-family: 'Gowun Batang', serif;
+  font-size: clamp(52px, 14vw, 110px);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  opacity:0;
+  animation: rise 1.2s ease 0.5s forwards;
+  position:relative;
+}
+.main-word::after{
+  content:'';
+  display:block;
+  width:40px; height:2px;
+  background: var(--rose);
+  margin: 20px auto 0;
+  border-radius:2px;
+  opacity:0;
+  animation: rise 1s ease 1s forwards;
+}
+
+/* Message */
+.message{
+  font-size: clamp(16px, 2.5vw, 21px);
+  line-height: 2;
+  color: var(--text);
+  max-width: 480px;
+  margin: 36px auto 0;
+  opacity:0;
+  animation: rise 1.2s ease 0.9s forwards;
+}
+
+/* Small note */
+.note{
+  margin-top: 48px;
+  font-size: 13px;
+  color: var(--text-light);
+  font-style: italic;
+  letter-spacing: 0.05em;
+  opacity:0;
+  animation: rise 1s ease 1.3s forwards;
+}
+
+/* Heart button */
+.heart-btn{
+  margin-top: 52px;
+  display:inline-flex;
+  align-items:center;
+  gap: 10px;
+  background: none;
+  border: 1.5px solid var(--rose);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  padding: 14px 36px;
+  border-radius: 100px;
+  cursor:pointer;
+  transition: all 0.4s ease;
+  opacity:0;
+  animation: rise 1s ease 1.6s forwards;
+}
+.heart-btn:hover{
+  background: var(--rose);
+  color: #fff;
+  border-color: var(--rose);
+  transform: scale(1.04);
+}
+.heart-btn .h{
+  font-size:16px;
+  animation: hb 1.4s ease infinite;
+}
+@keyframes hb{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
+
+/* Full screen response */
+.response-screen{
+  position:fixed; inset:0;
+  background: var(--blush);
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px;
+  opacity:0;
+  pointer-events:none;
+  transition: opacity 0.7s ease;
+}
+.response-screen.show{
+  opacity:1;
+  pointer-events:all;
+}
+.response-screen .big{
+  font-size: clamp(40px, 10vw, 80px);
+  color: var(--accent);
+  font-weight:700;
+  line-height:1.2;
+  margin-bottom:24px;
+}
+.response-screen .sub{
+  font-size: clamp(15px, 2.5vw, 19px);
+  color: var(--text);
+  line-height:1.9;
+  max-width:400px;
+  font-style:italic;
+}
+.close-btn{
+  margin-top:40px;
+  background:none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family:inherit;
+  font-size:12px;
+  letter-spacing:0.3em;
+  padding:10px 28px;
+  border-radius:100px;
+  cursor:pointer;
+  transition: all 0.3s;
+}
+.close-btn:hover{ background:var(--accent); color:#fff; }
+
+/* Burst hearts */
+.burst{
+  position:fixed;
+  pointer-events:none;
+  z-index:200;
+  font-size: clamp(18px,3vw,26px);
+  animation: burst-fly 1.2s ease forwards;
+}
+@keyframes burst-fly{
+  0%{opacity:1; transform:translate(0,0) scale(0);}
+  40%{opacity:1; transform:translate(var(--bx), var(--by)) scale(1.2);}
+  100%{opacity:0; transform:translate(var(--bx2), var(--by2)) scale(0.5);}
+}
+
+@keyframes rise{
+  from{opacity:0; transform:translateY(22px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* Decorative ring */
+.ring{
+  position:absolute;
+  border-radius:50%;
+  border: 1px solid rgba(212,132,154,0.15);
+  pointer-events:none;
+}
+
+@media(max-width:480px){
+  .message{ font-size:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Petals -->
+<div id="petals"></div>
+
+<!-- Decorative rings -->
+<div class="ring" style="width:400px;height:400px;top:-100px;left:-150px;"></div>
+<div class="ring" style="width:300px;height:300px;bottom:-80px;right:-100px;border-color:rgba(226,217,243,0.2);"></div>
+
+<div class="page">
+  <p class="eyebrow">саған арналған</p>
+
+  <h1 class="main-word">Кешір</h1>
+
+  <p class="message">
+    Өзімді дұрыс ұстай алмадым.<br>
+    Сені ренжіткенім үшін<br>
+    жүрегімнің түкпірінен кешірім сұраймын, жаным.
+  </p>
+
+  <p class="note">сен мен үшін бәрінен қымбатсың ♡</p>
+
+  <button class="heart-btn" onclick="openResponse()">
+    <span class="h">♡</span>
+    <span>Кешірімді қабылдау</span>
+  </button>
+</div>
+
+<!-- Response overlay -->
+<div class="response-screen" id="resp">
+  <p class="big">Рахмет ♡</p>
+  <p class="sub">Сенің жүрегің жұмсақ,<br>сенің мейірімің шексіз.<br>Сүйемін.</p>
+  <button class="close-btn" onclick="closeResponse()">жабу</button>
+</div>
+
+<script>
+// Petals
+const colors = ['#F2C4CE','#FAD4DC','#E2D9F3','#D4E5D0','#F9D5BB'];
+const pContainer = document.getElementById('petals');
+for(let i=0;i<18;i++){
+  const p = document.createElement('div');
+  p.className='petal';
+  p.style.cssText=`
+    left:${Math.random()*100}%;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${7+Math.random()*8}s;
+    animation-delay:${Math.random()*10}s;
+    width:${6+Math.random()*6}px;
+    height:${8+Math.random()*6}px;
+    transform:rotate(${Math.random()*360}deg);
+  `;
+  pContainer.appendChild(p);
+}
+
+function openResponse(){
+  // Burst hearts from center
+  const emojis = ['♡','❀','✿','♡','❁'];
+  for(let i=0;i<12;i++){
+    setTimeout(()=>{
+      const b = document.createElement('div');
+      b.className='burst';
+      b.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const ang = (Math.PI*2/12)*i;
+      b.style.cssText=`
+        left:50%; top:50%;
+        color:${colors[Math.floor(Math.random()*colors.length)]};
+        --bx:${Math.cos(ang)*80}px;
+        --by:${Math.sin(ang)*80}px;
+        --bx2:${Math.cos(ang)*160}px;
+        --by2:${Math.sin(ang)*160}px;
+      `;
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),1300);
+    }, i*60);
+  }
+  setTimeout(()=>{
+    document.getElementById('resp').classList.add('show');
+  },400);
+}
+
+function closeResponse(){
+  document.getElementById('resp').classList.remove('show');
+}
+</script>
+</body>
+</html>
